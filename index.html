@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ZenNestly — Smart Living, Happy Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  /* BRAND */
+  --teal-deep: #0F6E56;
+  --teal-mid: #1D9E75;
+  --teal-light: #5DCAA5;
+  --teal-pale: #9FE1CB;
+  --teal-wash: #E1F5EE;
+  --dark: #0a1a14;
+  --text: #1a2e26;
+  --muted: #6b8c7e;
+  --white: #FAFFF8;
+  --gold: #C9974A;
+  --gold-light: #E9C46A;
+
+  /* HOME APPLIANCES — Amber/Orange palette */
+  --ha-deep: #73d100;
+  --ha-mid: #16c00a;
+  --ha-light: #4be83a;
+  --ha-pale: #80f57a;
+  --ha-wash: #e3fee2;
+
+  /* PET ACCESSORIES — Purple/Lavender palette */
+  --pet-deep: #8c621e;
+  --pet-mid: #c49e3f;
+  --pet-light: #e0c36e;
+  --pet-pale: #f5d8a8;
+  --pet-wash: #fffdeb;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--text);overflow-x:hidden;}
+
+/* CART SIDEBAR */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:998;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.cart-overlay.open{opacity:1;pointer-events:all;}
+.cart-sidebar{position:fixed;top:0;right:-420px;width:420px;max-width:100vw;height:100vh;background:#fff;z-index:999;box-shadow:-8px 0 40px rgba(0,0,0,0.15);transition:right 0.35s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column;}
+.cart-sidebar.open{right:0;}
+.cart-header{display:flex;align-items:center;justify-content:space-between;padding:24px 28px;border-bottom:1px solid #eee;background:var(--dark);}
+.cart-header h3{font-family:'Playfair Display',serif;font-size:20px;color:#fff;}
+.cart-close{background:none;border:none;font-size:24px;color:var(--teal-pale);cursor:pointer;line-height:1;}
+.cart-items{flex:1;overflow-y:auto;padding:20px 28px;}
+.cart-empty{text-align:center;padding:60px 20px;color:var(--muted);}
+.cart-empty .empty-icon{font-size:56px;margin-bottom:12px;}
+.cart-item{display:flex;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid #f0f0f0;}
+.cart-item-img{width:72px;height:72px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0;}
+.cart-item-info{flex:1;}
+.cart-item-name{font-size:14px;font-weight:500;color:var(--text);margin-bottom:4px;}
+.cart-item-price{font-size:16px;font-weight:600;color:var(--teal-deep);}
+.cart-item-qty{display:flex;align-items:center;gap:10px;margin-top:8px;}
+.qty-btn{width:28px;height:28px;border-radius:6px;border:1px solid #ddd;background:#f9f9f9;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.qty-btn:hover{background:var(--teal-wash);border-color:var(--teal-light);}
+.qty-num{font-size:14px;font-weight:600;min-width:20px;text-align:center;}
+.remove-btn{background:none;border:none;color:#ccc;cursor:pointer;font-size:18px;transition:color 0.2s;margin-left:auto;}
+.remove-btn:hover{color:#e53935;}
+.cart-footer{padding:24px 28px;border-top:1px solid #eee;background:#fafafa;}
+.cart-subtotal{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.cart-subtotal span{font-size:14px;color:var(--muted);}
+.cart-subtotal strong{font-size:20px;font-weight:700;color:var(--teal-deep);}
+.cart-tax{display:flex;justify-content:space-between;margin-bottom:16px;}
+.cart-tax span{font-size:12px;color:#bbb;}
+.cart-checkout-btn{width:100%;padding:16px;background:var(--teal-mid);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;letter-spacing:1px;transition:background 0.2s;}
+.cart-checkout-btn:hover{background:var(--teal-deep);}
+
+/* PAYMENT PAGE */
+.payment-page{display:none;position:fixed;inset:0;z-index:1000;background:var(--white);overflow-y:auto;}
+.payment-page.open{display:block;}
+.pay-nav{background:var(--dark);padding:0 48px;height:68px;display:flex;align-items:center;justify-content:space-between;}
+.pay-back{background:none;border:none;color:var(--teal-pale);cursor:pointer;font-size:14px;letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+.pay-content{max-width:880px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:1fr 380px;gap:40px;}
+.pay-left h2{font-family:'Playfair Display',serif;font-size:32px;color:var(--text);margin-bottom:8px;}
+.pay-left p{color:var(--muted);font-size:14px;margin-bottom:32px;}
+.pay-section{background:#fff;border:1px solid #eee;border-radius:16px;padding:28px;margin-bottom:20px;}
+.pay-section h4{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--teal-mid);margin-bottom:20px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.form-row.full{grid-template-columns:1fr;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group label{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0.5px;}
+.form-group input,.form-group select{padding:12px 16px;border:1px solid #e0e0e0;border-radius:8px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;}
+.form-group input:focus,.form-group select:focus{border-color:var(--teal-mid);}
+.pay-methods{display:flex;gap:12px;margin-bottom:20px;}
+.pay-method{flex:1;padding:14px;border:2px solid #eee;border-radius:10px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:500;}
+.pay-method.active{border-color:var(--teal-mid);background:var(--teal-wash);color:var(--teal-deep);}
+.pay-right{position:sticky;top:24px;}
+.order-summary{background:#fff;border:1px solid #eee;border-radius:16px;padding:28px;}
+.order-summary h4{font-family:'Playfair Display',serif;font-size:20px;color:var(--text);margin-bottom:20px;}
+.order-item{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #f5f5f5;}
+.order-item-left{display:flex;align-items:center;gap:12px;}
+.order-item-icon{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--teal-wash);}
+.order-item-name{font-size:13px;font-weight:500;color:var(--text);}
+.order-item-qty{font-size:12px;color:var(--muted);}
+.order-item-price{font-size:14px;font-weight:600;color:var(--teal-deep);}
+.order-totals{padding-top:16px;}
+.order-line{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:8px;}
+.order-total{display:flex;justify-content:space-between;font-size:20px;font-weight:700;color:var(--text);padding-top:12px;border-top:2px solid var(--teal-wash);margin-top:8px;}
+.pay-now-btn{width:100%;padding:18px;background:linear-gradient(135deg,var(--teal-mid),var(--teal-deep));color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;letter-spacing:1px;margin-top:20px;transition:all 0.2s;box-shadow:0 4px 20px rgba(15,110,86,0.3);}
+.pay-now-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(15,110,86,0.4);}
+.secure-badge{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;font-size:12px;color:var(--muted);}
+
+/* NAVBAR */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:68px;background:rgba(10,26,20,0.97);backdrop-filter:blur(12px);border-bottom:1px solid rgba(29,158,117,0.2);}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.logo-svg{width:38px;height:38px;}
+.logo-text{font-family:'Playfair Display',serif;font-size:22px;color:var(--teal-pale);}
+.logo-text span{color:#fff;font-weight:400;}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{color:rgba(255,255,255,0.6);text-decoration:none;font-size:12px;letter-spacing:2px;text-transform:uppercase;transition:color 0.2s;}
+.nav-links a:hover{color:var(--teal-pale);}
+.nav-right{display:flex;align-items:center;gap:16px;}
+.cart-btn{position:relative;background:var(--teal-mid);color:#fff;border:none;width:44px;height:44px;border-radius:10px;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;}
+.cart-btn:hover{background:var(--teal-deep);}
+.cart-count{position:absolute;top:-6px;right:-6px;background:#e53935;color:#fff;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--dark);}
+.cart-count.hidden{display:none;}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:68px;}
+.hero-bg-img{position:absolute;inset:0;background:
+  linear-gradient(135deg, rgba(10,26,20,0.92) 0%, rgba(10,26,20,0.75) 40%, rgba(10,26,20,0.88) 100%),
+  url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=1600&q=80') center/cover no-repeat;}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(29,158,117,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(29,158,117,0.05) 1px,transparent 1px);background-size:60px 60px;}
+.hero-content{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:0 48px;width:100%;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(201,151,74,0.15);border:1px solid rgba(201,151,74,0.4);padding:7px 18px;border-radius:100px;margin-bottom:28px;font-size:11px;letter-spacing:2.5px;color:var(--gold-light);text-transform:uppercase;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(52px,6vw,80px);font-weight:900;line-height:1.05;color:#fff;margin-bottom:20px;}
+.hero h1 em{font-style:italic;color:var(--gold-light);}
+.hero p{font-size:17px;line-height:1.7;color:rgba(255,255,255,0.6);max-width:460px;margin-bottom:40px;}
+.hero-btns{display:flex;gap:16px;}
+.btn-gold{background:var(--gold);color:#fff;padding:16px 36px;border-radius:8px;font-size:13px;font-weight:600;letter-spacing:2px;text-decoration:none;text-transform:uppercase;transition:all 0.2s;border:none;cursor:pointer;}
+.btn-gold:hover{background:#b8843a;transform:translateY(-2px);}
+.btn-outline{background:transparent;color:#fff;padding:16px 36px;border-radius:8px;font-size:13px;font-weight:500;letter-spacing:2px;text-decoration:none;text-transform:uppercase;border:1px solid rgba(255,255,255,0.3);transition:all 0.2s;}
+.btn-outline:hover{border-color:#fff;transform:translateY(-2px);}
+
+/* TRUST BAR */
+.trust-bar{background:var(--teal-deep);padding:16px 48px;display:flex;justify-content:center;gap:60px;flex-wrap:wrap;}
+.trust-item{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:2px;color:rgba(255,255,255,0.85);text-transform:uppercase;}
+
+/* SECTION */
+.section-wrap{max-width:1200px;margin:0 auto;padding:100px 48px;}
+.section-label{font-size:11px;letter-spacing:3px;color:var(--teal-mid);text-transform:uppercase;margin-bottom:10px;}
+.section-title{font-family:'Playfair Display',serif;font-size:clamp(32px,4vw,48px);font-weight:700;color:var(--text);margin-bottom:14px;}
+.section-sub{font-size:15px;color:var(--muted);max-width:500px;line-height:1.7;margin-bottom:52px;}
+
+/* CATEGORIES */
+.cats-bg{background:var(--teal-wash);}
+.categories-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.cat-card{border-radius:20px;padding:40px 32px;position:relative;overflow:hidden;cursor:pointer;transition:transform 0.3s;}
+.cat-card:hover{transform:translateY(-6px);}
+.cat-card.c-dark{background:var(--dark);}
+/* Home Appliances - Amber/Orange */
+.cat-card.c-amber{background:linear-gradient(135deg,var(--ha-deep) 0%,var(--ha-mid) 60%,var(--ha-light) 100%);}
+/* Pet Accessories - Purple */
+.cat-card.c-mid{background:linear-gradient(135deg,var(--pet-deep) 0%,var(--pet-mid) 60%,var(--pet-light) 100%);}
+.cat-card.c-light{background:#fff;border:1px solid var(--teal-pale);}
+.cat-icon{font-size:52px;margin-bottom:18px;}
+.cat-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:8px;}
+.c-dark .cat-name,.c-mid .cat-name,.c-amber .cat-name{color:#fff;}
+.c-light .cat-name{color:var(--text);}
+.cat-desc{font-size:14px;line-height:1.6;}
+.c-dark .cat-desc{color:rgba(255,255,255,0.5);}
+.c-mid .cat-desc{color:rgba(255,255,255,0.88);}
+.c-amber .cat-desc{color:rgba(255,255,255,0.88);}
+.c-light .cat-desc{color:var(--muted);}
+.cat-count{position:absolute;top:28px;right:28px;font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:0.5;}
+.c-dark .cat-count,.c-mid .cat-count,.c-amber .cat-count{color:#fff;}
+.c-light .cat-count{color:var(--muted);}
+.cat-arrow{display:inline-flex;align-items:center;gap:6px;margin-top:18px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;}
+.c-dark .cat-arrow{color:var(--teal-light);}
+.c-mid .cat-arrow{color:#fff;}
+.c-amber .cat-arrow{color:rgba(255,255,255,0.95);}
+.c-light .cat-arrow{color:var(--teal-mid);}
+
+/* CATEGORY SECTION HEADER */
+.cat-section-header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:14px 0 6px;margin-top:20px;}
+.cat-section-header.ha-theme{border-bottom:3px solid var(--ha-mid);}
+.cat-section-header.pet-theme{border-bottom:3px solid var(--pet-mid);}
+.cat-section-header.default-theme{border-bottom:2px solid #e8f0ec;}
+
+/* PRODUCTS */
+.products-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+
+/* Product card with hover overlay */
+.product-card{border-radius:18px;overflow:hidden;border:1px solid #e8f0ec;transition:all 0.3s;cursor:pointer;background:#fff;position:relative;}
+.product-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(15,110,86,0.12);}
+/* HA theme cards */
+.product-card.ha-card{border-color:#f0dcc8;}
+.product-card.ha-card:hover{box-shadow:0 20px 60px rgba(192,92,10,0.14);}
+/* Pet theme cards */
+.product-card.pet-card{border-color:#e4d4f8;}
+.product-card.pet-card:hover{box-shadow:0 20px 60px rgba(123,63,196,0.14);}
+
+.product-img{height:200px;display:flex;align-items:center;justify-content:center;font-size:0;position:relative;overflow:hidden;}
+.product-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.4s;}
+.product-card:hover .product-img img{transform:scale(1.06);}
+
+/* Hover description overlay */
+.product-hover-desc{position:absolute;inset:0;background:rgba(10,26,20,0.82);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;transition:opacity 0.3s;z-index:3;}
+.product-card.ha-card .product-hover-desc{background:rgba(80,30,0,0.86);}
+.product-card.pet-card .product-hover-desc{background:rgba(50,15,100,0.86);}
+.product-hover-desc p{color:#fff;font-size:13px;line-height:1.65;text-align:center;}
+
+.product-card:hover .product-hover-desc{opacity:1;}
+
+.product-badge{position:absolute;top:12px;left:12px;background:var(--teal-mid);color:#fff;font-size:10px;font-weight:700;letter-spacing:1px;padding:4px 10px;border-radius:100px;text-transform:uppercase;z-index:2;}
+.product-badge.hot{background:#e53935;}
+.product-badge.sale{background:var(--gold);}
+.product-badge.ha{background:var(--ha-mid);}
+.product-badge.pet{background:var(--pet-mid);}
+
+.product-info{padding:18px 20px;}
+.product-cat{font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.product-cat.ha-cat{color:var(--ha-mid);}
+.product-cat.pet-cat{color:var(--pet-mid);}
+.product-cat.default-cat{color:var(--teal-mid);}
+.product-name{font-family:'Playfair Display',serif;font-size:15px;color:var(--text);margin-bottom:4px;line-height:1.4;}
+
+/* Star ratings */
+.product-rating{font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:5px;}
+.stars-filled{color:#F5A623;}
+.stars-empty{color:#ddd;}
+.rating-count{color:var(--muted);font-size:11px;}
+
+/* Quantity in stock */
+.product-qty-stock{font-size:11px;margin-bottom:10px;}
+.qty-in-stock{color:#2e7d32;font-weight:500;}
+.qty-low-stock{color:#e65100;font-weight:500;}
+
+.product-bottom{display:flex;align-items:center;justify-content:space-between;}
+.product-price{font-size:20px;font-weight:700;color:var(--teal-deep);}
+.ha-card .product-price{color:var(--ha-deep);}
+.pet-card .product-price{color:var(--pet-deep);}
+.product-old{font-size:12px;color:#bbb;text-decoration:line-through;margin-left:5px;}
+.add-to-cart{border:none;width:38px;height:38px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;}
+.add-to-cart.default-btn{background:var(--teal-wash);color:var(--teal-deep);}
+.add-to-cart.default-btn:hover{background:var(--teal-mid);color:#fff;transform:scale(1.1);}
+.add-to-cart.ha-btn{background:var(--ha-wash);color:var(--ha-deep);}
+.add-to-cart.ha-btn:hover{background:var(--ha-mid);color:#fff;transform:scale(1.1);}
+.add-to-cart.pet-btn{background:var(--pet-wash);color:var(--pet-deep);}
+.add-to-cart.pet-btn:hover{background:var(--pet-mid);color:#fff;transform:scale(1.1);}
+
+/* PRODUCT MODAL */
+.product-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:2000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.product-modal-overlay.open{display:flex;}
+.product-modal{background:#fff;border-radius:24px;max-width:760px;width:90%;max-height:90vh;overflow-y:auto;box-shadow:0 30px 100px rgba(0,0,0,0.3);animation:popIn 0.35s cubic-bezier(.175,.885,.32,1.275) both;display:grid;grid-template-columns:1fr 1fr;}
+.modal-img-col{position:relative;min-height:320px;border-radius:24px 0 0 24px;overflow:hidden;}
+.modal-img-col img{width:100%;height:100%;object-fit:cover;}
+.modal-img-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:80px;}
+.modal-info-col{padding:36px 32px;display:flex;flex-direction:column;}
+.modal-cat-label{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:8px;}
+.modal-name{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.3;}
+.modal-rating-row{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.modal-stars{font-size:15px;color:#F5A623;}
+.modal-review-cnt{font-size:12px;color:var(--muted);}
+.modal-desc{font-size:14px;color:var(--muted);line-height:1.75;margin-bottom:16px;flex:1;}
+.modal-stock{font-size:12px;font-weight:500;margin-bottom:16px;}
+.modal-price-row{display:flex;align-items:baseline;gap:10px;margin-bottom:20px;}
+.modal-price{font-size:28px;font-weight:700;}
+.modal-old-price{font-size:15px;color:#bbb;text-decoration:line-through;}
+.modal-save{font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;background:#FFF3E0;color:#C05C0A;}
+.modal-actions{display:flex;gap:12px;}
+.modal-add-btn{flex:1;padding:14px;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all 0.2s;color:#fff;}
+.modal-close-btn{width:42px;height:42px;border-radius:10px;border:1.5px solid #ddd;background:transparent;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;transition:all 0.2s;color:var(--muted);}
+.modal-close-btn:hover{background:#f5f5f5;}
+.modal-top-close{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:rgba(0,0,0,0.4);border:none;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5;}
+
+/* WHY */
+.why-bg{background:var(--dark);}
+.why-bg .section-title{color:#fff;}
+.why-bg .section-sub{color:rgba(255,255,255,0.4);}
+.why-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.why-card{background:rgba(255,255,255,0.03);border:1px solid rgba(29,158,117,0.15);border-radius:16px;padding:30px 22px;transition:all 0.3s;}
+.why-card:hover{background:rgba(29,158,117,0.08);border-color:rgba(29,158,117,0.3);}
+.why-icon{font-size:36px;margin-bottom:14px;}
+.why-title{font-family:'Playfair Display',serif;font-size:18px;color:#fff;margin-bottom:8px;}
+.why-desc{font-size:13px;color:rgba(255,255,255,0.4);line-height:1.7;}
+
+/* TESTIMONIALS */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+.testi-card{background:#fff;border:1px solid #e8f0ec;border-radius:16px;padding:30px;}
+.stars{color:var(--gold-light);font-size:14px;margin-bottom:14px;}
+.testi-text{font-size:14px;line-height:1.8;color:var(--muted);margin-bottom:18px;font-style:italic;}
+.testi-author{display:flex;align-items:center;gap:12px;}
+.author-avatar{width:42px;height:42px;border-radius:50%;background:var(--teal-wash);display:flex;align-items:center;justify-content:center;font-size:20px;}
+.author-name{font-size:14px;font-weight:600;color:var(--text);}
+.author-loc{font-size:12px;color:var(--muted);}
+
+/* NEWSLETTER */
+.newsletter-wrap{background:linear-gradient(135deg,var(--teal-deep),var(--teal-mid));padding:80px 48px;text-align:center;}
+.newsletter-wrap h2{font-family:'Playfair Display',serif;font-size:40px;color:#fff;margin-bottom:10px;}
+.newsletter-wrap p{color:rgba(255,255,255,0.7);font-size:15px;margin-bottom:30px;}
+.newsletter-form{display:flex;gap:12px;max-width:460px;margin:0 auto;}
+.newsletter-form input{flex:1;padding:14px 20px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;font-size:14px;outline:none;}
+.newsletter-form input::placeholder{color:rgba(255,255,255,0.5);}
+.newsletter-form button{padding:14px 26px;border-radius:8px;background:#fff;color:var(--teal-deep);font-size:14px;font-weight:700;border:none;cursor:pointer;white-space:nowrap;}
+
+/* FOOTER */
+footer{background:var(--dark);padding:60px 48px 32px;border-top:1px solid rgba(29,158,117,0.12);}
+.footer-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:48px;}
+.footer-brand p{font-size:13px;color:rgba(255,255,255,0.35);line-height:1.8;margin-top:12px;max-width:260px;}
+.footer-col h4{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--teal-light);margin-bottom:16px;}
+.footer-col ul{list-style:none;}
+.footer-col ul li{margin-bottom:10px;}
+.footer-col ul li a{font-size:13px;color:rgba(255,255,255,0.38);text-decoration:none;transition:color 0.2s;}
+.footer-col ul li a:hover{color:var(--teal-pale);}
+.footer-bottom{max-width:1200px;margin:0 auto;padding-top:24px;border-top:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center;}
+.footer-bottom p{font-size:12px;color:rgba(255,255,255,0.2);}
+.footer-badges{display:flex;gap:8px;}
+.fbadge{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:4px 12px;font-size:11px;color:rgba(255,255,255,0.25);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes popIn{from{opacity:0;transform:scale(0.85);}to{opacity:1;transform:scale(1);}}
+.hero-content>*{animation:fadeUp 0.7s ease both;}
+.hero-content>*:nth-child(2){animation-delay:0.1s;}
+.hero-content>*:nth-child(3){animation-delay:0.2s;}
+.hero-content>*:nth-child(4){animation-delay:0.3s;}
+
+@media(max-width:900px){
+  nav{padding:0 20px;}
+  .nav-links{display:none;}
+  .hero-content{padding:0 20px;}
+  .hero h1{font-size:42px;}
+  .section-wrap{padding:60px 20px;}
+  .products-grid{grid-template-columns:repeat(2,1fr);}
+  .categories-grid,.why-grid,.testi-grid{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .pay-content{grid-template-columns:1fr;}
+  .pay-right{position:static;}
+  .product-modal{grid-template-columns:1fr;}
+  .modal-img-col{min-height:220px;border-radius:24px 24px 0 0;}
+}
+</style>
+</head>
+<body>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>🛒 Your Cart</h3>
+    <button class="cart-close" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty" id="cartEmpty">
+      <div class="empty-icon">🛒</div>
+      <p style="font-size:15px;font-weight:500;margin-bottom:6px;">Your cart is empty</p>
+      <p style="font-size:13px;">Add some products to get started!</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none;">
+    <div class="cart-subtotal">
+      <span>Subtotal</span>
+      <strong id="cartSubtotal">$0.00</strong>
+    </div>
+    <div class="cart-tax">
+      <span>Shipping: Free over $50</span>
+      <span id="cartShipping">FREE</span>
+    </div>
+    <button class="cart-checkout-btn" onclick="openPayment()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<!-- PAYMENT PAGE -->
+<div class="payment-page" id="paymentPage">
+  <div class="pay-nav">
+    <a href="#" class="logo">
+      <svg class="logo-svg" viewBox="0 0 38 38">
+        <circle cx="19" cy="19" r="19" fill="#1D9E75"/>
+        <polygon points="19,8 30,15 30,28 8,28 8,15" fill="#0F6E56"/>
+        <polygon points="19,8 30,15 8,15" fill="#085041"/>
+        <rect x="15" y="20" width="8" height="8" rx="2" fill="#9FE1CB"/>
+        <rect x="9" y="17" width="6" height="5" rx="1" fill="#9FE1CB" opacity="0.7"/>
+        <rect x="23" y="17" width="6" height="5" rx="1" fill="#9FE1CB" opacity="0.7"/>
+        <path d="M19,8 Q22,3 26,5 Q22,6.5 19,8Z" fill="#5DCAA5"/>
+        <path d="M19,8 Q16,3 12,5 Q16,6.5 19,8Z" fill="#5DCAA5"/>
+      </svg>
+      <div class="logo-text">Zen<span>Nestly</span></div>
+    </a>
+    <button class="pay-back" onclick="closePayment()">← Back to Cart</button>
+  </div>
+  <div class="pay-content">
+    <div class="pay-left">
+      <h2>Secure Checkout</h2>
+      <p>Complete your order — all transactions are encrypted and secure.</p>
+      <div class="pay-section">
+        <h4>Contact Information</h4>
+        <div class="form-row full"><div class="form-group"><label>Email Address</label><input type="email" placeholder="you@email.com"/></div></div>
+        <div class="form-row"><div class="form-group"><label>First Name</label><input type="text" placeholder="John"/></div><div class="form-group"><label>Last Name</label><input type="text" placeholder="Smith"/></div></div>
+        <div class="form-row full"><div class="form-group"><label>Phone Number</label><input type="tel" placeholder="+1 (555) 000-0000"/></div></div>
+      </div>
+      <div class="pay-section">
+        <h4>Shipping Address</h4>
+        <div class="form-row full"><div class="form-group"><label>Street Address</label><input type="text" placeholder="123 Main Street"/></div></div>
+        <div class="form-row"><div class="form-group"><label>City</label><input type="text" placeholder="New York"/></div><div class="form-group"><label>State</label><input type="text" placeholder="NY"/></div></div>
+        <div class="form-row"><div class="form-group"><label>ZIP Code</label><input type="text" placeholder="10001"/></div><div class="form-group"><label>Country</label><select><option>United States</option><option>Canada</option></select></div></div>
+      </div>
+      <div class="pay-section">
+        <h4>Payment Method</h4>
+        <div class="pay-methods">
+          <div class="pay-method active" onclick="selectMethod(this)">💳 Credit Card</div>
+          <div class="pay-method" onclick="selectMethod(this)">🏦 Bank Transfer</div>
+          <div class="pay-method" onclick="selectMethod(this)">📱 PayPal</div>
+        </div>
+        <div class="form-row full"><div class="form-group"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456" maxlength="19"/></div></div>
+        <div class="form-row"><div class="form-group"><label>Expiry Date</label><input type="text" placeholder="MM / YY"/></div><div class="form-group"><label>CVV</label><input type="text" placeholder="•••" maxlength="4"/></div></div>
+        <div class="form-row full"><div class="form-group"><label>Name on Card</label><input type="text" placeholder="JOHN SMITH"/></div></div>
+      </div>
+    </div>
+    <div class="pay-right">
+      <div class="order-summary">
+        <h4>Order Summary</h4>
+        <div id="payOrderItems"></div>
+        <div class="order-totals">
+          <div class="order-line"><span>Subtotal</span><span id="paySubtotal">$0.00</span></div>
+          <div class="order-line"><span>Shipping</span><span style="color:var(--teal-mid)">FREE</span></div>
+          <div class="order-line"><span>Tax (8%)</span><span id="payTax">$0.00</span></div>
+          <div class="order-total"><span>Total</span><span id="payTotal">$0.00</span></div>
+        </div>
+        <button class="pay-now-btn" onclick="openBankPage()">🔒 Pay Now</button>
+        <div class="secure-badge">🔒 256-bit SSL Encrypted · Safe &amp; Secure</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER SUCCESS MODAL -->
+<div id="orderSuccessModal" style="display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+  <div style="background:#fff;border-radius:24px;padding:52px 40px;max-width:460px;width:90%;text-align:center;box-shadow:0 30px 100px rgba(0,0,0,0.3);animation:popIn 0.4s cubic-bezier(.175,.885,.32,1.275) both;">
+    <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--teal-mid),var(--teal-deep));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 20px;">✓</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:28px;color:var(--text);margin-bottom:10px;">Order Confirmed! 🎉</h2>
+    <p style="color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:8px;">Thank you for your purchase! Your order has been placed successfully.</p>
+    <div id="successOrderRef" style="background:var(--teal-wash);border-radius:10px;padding:14px 20px;margin:20px 0;font-size:13px;color:var(--teal-deep);font-weight:600;letter-spacing:1px;"></div>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:28px;">You'll receive a confirmation email shortly. Estimated delivery: <strong>7–15 business days</strong>.</p>
+    <button onclick="goHomeFromSuccess()" style="width:100%;padding:16px;background:linear-gradient(135deg,var(--teal-mid),var(--teal-deep));color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all 0.2s;box-shadow:0 4px 20px rgba(15,110,86,0.3);">🛍️ Continue Shopping</button>
+    <p style="margin-top:14px;font-size:12px;color:#bbb;">You will be taken back to the home page</p>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="product-modal-overlay" id="productModal" onclick="closeProductModal(event)">
+  <div class="product-modal" id="productModalInner">
+    <div class="modal-img-col" id="modalImgCol">
+      <button class="modal-top-close" onclick="closeProductModal()">✕</button>
+      <img id="modalImg" src="" alt=""/>
+    </div>
+    <div class="modal-info-col">
+      <div class="modal-cat-label" id="modalCat"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-rating-row">
+        <span class="modal-stars" id="modalStars"></span>
+        <span class="modal-review-cnt" id="modalReviews"></span>
+      </div>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-stock" id="modalStock"></div>
+      <div class="modal-price-row">
+        <span class="modal-price" id="modalPrice"></span>
+        <span class="modal-old-price" id="modalOld"></span>
+        <span class="modal-save" id="modalSave"></span>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-add-btn" id="modalAddBtn" onclick="addFromModal()">🛒 Add to Cart</button>
+        <button class="modal-close-btn" onclick="closeProductModal()">✕</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav>
+  <a href="#" class="logo">
+    <svg class="logo-svg" viewBox="0 0 38 38">
+      <circle cx="19" cy="19" r="19" fill="#1D9E75"/>
+      <polygon points="19,8 30,15 30,28 8,28 8,15" fill="#0F6E56"/>
+      <polygon points="19,8 30,15 8,15" fill="#085041"/>
+      <rect x="15" y="20" width="8" height="8" rx="2" fill="#9FE1CB"/>
+      <rect x="9" y="17" width="6" height="5" rx="1" fill="#9FE1CB" opacity="0.7"/>
+      <rect x="23" y="17" width="6" height="5" rx="1" fill="#9FE1CB" opacity="0.7"/>
+      <path d="M19,8 Q22,3 26,5 Q22,6.5 19,8Z" fill="#5DCAA5"/>
+      <path d="M19,8 Q16,3 12,5 Q16,6.5 19,8Z" fill="#5DCAA5"/>
+    </svg>
+    <div class="logo-text">Zen<span>Nestly</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#categories">Shop</a></li>
+    <li><a href="#products">Products</a></li>
+    <li><a href="#why">About</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="cart-btn" onclick="toggleCart()">
+      🛒
+      <span class="cart-count hidden" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg-img"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">✦ Premium Quality 2026 ✦</div>
+    <h1>Smart Living,<br/><em>Happy Home.</em></h1>
+    <p>Home Appliances &amp; Pet Accessories — Free Shipping across USA &amp; Canada</p>
+    <div class="hero-btns">
+      <a href="#products" class="btn-gold">Shop Now</a>
+      <a href="#categories" class="btn-outline">View Deals</a>
+    </div>
+  </div>
+</div>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-item">🚚 Free Shipping $50+</div>
+  <div class="trust-item">↩️ 30-Day Returns</div>
+  <div class="trust-item">🔒 Secure Checkout</div>
+  <div class="trust-item">💬 24/7 Support</div>
+  <div class="trust-item">⭐ 4.9/5 Rating</div>
+</div>
+
+<!-- CATEGORIES -->
+<div class="cats-bg" id="categories">
+  <div class="section-wrap">
+    <p class="section-label">Shop by Category</p>
+    <h2 class="section-title">Everything Your Home Needs</h2>
+    <p class="section-sub">From smart kitchen gadgets to premium pet accessories — all in one place.</p>
+    <div class="categories-grid">
+      <div class="cat-card c-amber">
+        <span class="cat-count">10 Products</span>
+        <div class="cat-icon">🏠</div>
+        <div class="cat-name">Home Appliances</div>
+        <div class="cat-desc">Smart gadgets and powerful appliances to make your home life effortless.</div>
+        <div class="cat-arrow">Shop Now →</div>
+      </div>
+      <div class="cat-card c-mid">
+        <span class="cat-count">10 Products</span>
+        <div class="cat-icon">🐾</div>
+        <div class="cat-name">Pet Accessories</div>
+        <div class="cat-desc">Premium care products for your furry family members. Because they deserve the best.</div>
+        <div class="cat-arrow">Shop Now →</div>
+      </div>
+      <div class="cat-card c-light">
+        <span class="cat-count">10 Products</span>
+        <div class="cat-icon">⚡</div>
+        <div class="cat-name">Kitchen Gadgets</div>
+        <div class="cat-desc">Fresh products added weekly. Be first to discover what's trending in smart living.</div>
+        <div class="cat-arrow">Shop Now →</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<div id="products">
+  <div class="section-wrap">
+    <p class="section-label">Featured Products</p>
+    <h2 class="section-title">Trending Right Now</h2>
+    <p class="section-sub">Handpicked bestsellers loved by thousands of customers across USA &amp; Canada. Hover to preview, click for details.</p>
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+</div>
+
+<!-- WHY -->
+<div class="why-bg" id="why">
+  <div class="section-wrap">
+    <p class="section-label" style="color:var(--teal-light)">Why ZenNestly</p>
+    <h2 class="section-title">Built for Smart Shoppers</h2>
+    <p class="section-sub">We handpick every product so you don't have to.</p>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon">🔍</div><div class="why-title">Curated Selection</div><div class="why-desc">Every product is handpicked and tested for quality before it reaches our store.</div></div>
+      <div class="why-card"><div class="why-icon">🚀</div><div class="why-title">Fast Delivery</div><div class="why-desc">Ships within 24 hours. Delivered to your door in 7–15 days across USA &amp; Canada.</div></div>
+      <div class="why-card"><div class="why-icon">🛡️</div><div class="why-title">Buyer Protection</div><div class="why-desc">30-day hassle-free returns. If you don't love it, we'll make it right.</div></div>
+      <div class="why-card"><div class="why-icon">💬</div><div class="why-title">24/7 Support</div><div class="why-desc">Real humans ready to help anytime. Chat, email or call — we're here for you.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TESTIMONIALS -->
+<div id="reviews">
+  <div class="section-wrap">
+    <p class="section-label">Customer Reviews</p>
+    <h2 class="section-title">People Love ZenNestly</h2>
+    <p class="section-sub">Thousands of happy customers across USA &amp; Canada trust us every day.</p>
+    <div class="testi-grid">
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"The electric spin scrubber is absolutely amazing! My bathroom has never been this clean. Fast shipping and great packaging!"</div><div class="testi-author"><div class="author-avatar">👩</div><div><div class="author-name">Sarah M.</div><div class="author-loc">New York, USA</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"My dog absolutely loves the lick mat! Keeps him calm during baths. Best pet purchase I've made this year!"</div><div class="testi-author"><div class="author-avatar">👨</div><div><div class="author-name">James T.</div><div class="author-loc">Toronto, Canada</div></div></div></div>
+      <div class="testi-card"><div class="stars">★★★★★</div><div class="testi-text">"Ordered the portable blender — arrived in 10 days. Great quality for the price. ZenNestly is my go-to shop now!"</div><div class="testi-author"><div class="author-avatar">👩</div><div><div class="author-name">Emily R.</div><div class="author-loc">Los Angeles, USA</div></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+<div class="newsletter-wrap">
+  <h2>Get 10% Off Your First Order</h2>
+  <p>Subscribe for exclusive deals, new arrivals and smart living tips.</p>
+  <div class="newsletter-form">
+    <input type="email" placeholder="Enter your email address"/>
+    <button>Subscribe</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo">
+        <svg class="logo-svg" viewBox="0 0 38 38">
+          <circle cx="19" cy="19" r="19" fill="#1D9E75"/>
+          <polygon points="19,8 30,15 30,28 8,28 8,15" fill="#0F6E56"/>
+          <polygon points="19,8 30,15 8,15" fill="#085041"/>
+          <rect x="15" y="20" width="8" height="8" rx="2" fill="#9FE1CB"/>
+          <rect x="9" y="17" width="6" height="5" rx="1" fill="#9FE1CB" opacity="0.7"/>
+          <rect x="23" y="17" width="6" height="5" rx="1" fill="#9FE1CB" opacity="0.7"/>
+          <path d="M19,8 Q22,3 26,5 Q22,6.5 19,8Z" fill="#5DCAA5"/>
+          <path d="M19,8 Q16,3 12,5 Q16,6.5 19,8Z" fill="#5DCAA5"/>
+        </svg>
+        <div class="logo-text">Zen<span>Nestly</span></div>
+      </a>
+      <p>Premium home appliances and pet accessories for modern living. Delivered across USA &amp; Canada.</p>
+    </div>
+    <div class="footer-col"><h4>Shop</h4><ul><li><a href="#">Home Appliances</a></li><li><a href="#">Pet Accessories</a></li><li><a href="#">New Arrivals</a></li><li><a href="#">Sale Items</a></li><li><a href="#">Best Sellers</a></li></ul></div>
+    <div class="footer-col"><h4>Support</h4><ul><li><a href="#">Track My Order</a></li><li><a href="#">Returns Policy</a></li><li><a href="#">Shipping Info</a></li><li><a href="#">FAQ</a></li><li><a href="#">Contact Us</a></li></ul></div>
+    <div class="footer-col"><h4>Company</h4><ul><li><a href="#">About Us</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">Affiliate Program</a></li><li><a href="#">Careers</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 ZenNestly. All rights reserved. zennestly.com</p>
+    <div class="footer-badges">
+      <span class="fbadge">SSL Secured</span>
+      <span class="fbadge">Shopify Powered</span>
+      <span class="fbadge">USA &amp; Canada</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== PRODUCT DATA =====
+const products = [
+
+  // ── HOME APPLIANCES (Amber/Orange theme) ──
+  { id:1, cat:"Home Appliances", theme:"ha",
+    name:"Cordless Electric Spin Scrubber", price:65, old:89, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:5, reviews:142, stock:38, emoji:"🫧",
+    img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80", bg:"#FEF0E2",
+    desc:"Power through bathroom grime with 300 RPM cordless scrubbing. 3 interchangeable brush heads, 60-min battery life, fully waterproof (IPX7). Makes grout, tiles and tubs spotlessly clean in minutes." },
+
+  { id:2, cat:"Home Appliances", theme:"ha",
+    name:"Portable Mini Washing Machine", price:89, old:120, badge:"sale", badgeLabel:"Sale",
+    rating:4, reviews:76, stock:15, emoji:"🧺",
+    img:"https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=600&q=80", bg:"#FEE8D0",
+    desc:"Perfect for apartments, dorms and travel. Handles up to 4 kg per wash cycle, uses 80% less water than standard machines. Quiet motor, 8 wash programs, energy-efficient design." },
+
+  { id:3, cat:"Home Appliances", theme:"ha",
+    name:"Electric Lint Remover Fabric Shaver", price:28, old:45, badge:"new", badgeLabel:"New",
+    rating:4, reviews:89, stock:62, emoji:"🧹",
+    img:"https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80", bg:"#FDF0E4",
+    desc:"Restore clothes, sofas and blankets to like-new condition. Stainless steel 6-blade system removes pills and fuzz in seconds. Rechargeable USB-C, large lint chamber, safe on all fabrics." },
+
+  { id:4, cat:"Home Appliances", theme:"ha",
+    name:"Smart Air Purifier with HEPA Filter", price:119, old:160, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:5, reviews:204, stock:27, emoji:"💨",
+    img:"https://images.unsplash.com/photo-1585771724684-38269d6639fd?w=600&q=80", bg:"#FDEBD0",
+    desc:"True HEPA H13 filtration captures 99.97% of particles including pollen, dust mites and pet dander. Covers 380 sq ft, ultra-quiet sleep mode at 22 dB, real-time air quality display, auto-clean mode." },
+
+  { id:5, cat:"Home Appliances", theme:"ha",
+    name:"Robot Vacuum with Mop Combo", price:199, old:280, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:5, reviews:318, stock:9, emoji:"🤖",
+    img:"https://images.unsplash.com/photo-1558618047-f4e90e8b69db?w=600&q=80", bg:"#FEE8D6",
+    desc:"2-in-1 vacuums and mops simultaneously. 2700 Pa suction, LiDAR mapping, auto-recharge and resume, compatible with Alexa & Google Home. Schedule cleanings from your phone." },
+
+  { id:6, cat:"Home Appliances", theme:"ha",
+    name:"Ultrasonic Humidifier 6L Cool Mist", price:55, old:78, badge:"new", badgeLabel:"New",
+    rating:5, reviews:133, stock:44, emoji:"🌫️",
+    img:"https://images.unsplash.com/photo-1611735341450-74d61e660ad2?w=600&q=80", bg:"#FDEEE0",
+    desc:"Whisper-quiet 28 dB operation, 6-liter tank lasts up to 36 hours. 360° rotating nozzle, auto shut-off, warm & cool mist modes, built-in aromatherapy tray for essential oils." },
+
+  { id:7, cat:"Home Appliances", theme:"ha",
+    name:"Cordless Handheld Steam Iron", price:48, old:70, badge:"sale", badgeLabel:"Sale",
+    rating:4, reviews:57, stock:33, emoji:"👔",
+    img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80", bg:"#FDF2E5",
+    desc:"Ready in 30 seconds, 1200W continuous steam removes wrinkles from shirts, curtains and delicates instantly. 200 ml removable tank, vertical steam for hanging clothes, ceramic soleplate." },
+
+  { id:8, cat:"Home Appliances", theme:"ha",
+    name:"Electric Knife Sharpener 3-Stage", price:35, old:52, badge:"new", badgeLabel:"New",
+    rating:5, reviews:98, stock:50, emoji:"🔪",
+    img:"https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?w=600&q=80", bg:"#FEF0E4",
+    desc:"Professional-grade 3-stage sharpening: coarse diamond, fine ceramic, and leather strop. Restores dull kitchen knives to razor-sharp in under 60 seconds. Works on straight and serrated blades." },
+
+  { id:9, cat:"Home Appliances", theme:"ha",
+    name:"Automatic Soap Dispenser Touchless", price:25, old:40, badge:"sale", badgeLabel:"Sale",
+    rating:4, reviews:72, stock:80, emoji:"🧴",
+    img:"https://images.unsplash.com/photo-1584515933487-779824d29309?w=600&q=80", bg:"#FDECD8",
+    desc:"Infrared motion sensor dispenses the perfect amount of soap in 0.25 seconds. Works with any liquid soap, refillable 10 oz bottle, adjustable dose dial, waterproof ABS casing." },
+
+  { id:10, cat:"Home Appliances", theme:"ha",
+    name:"Portable Air Conditioner 8000 BTU", price:289, old:380, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:5, reviews:245, stock:6, emoji:"❄️",
+    img:"https://images.unsplash.com/photo-1631016800696-5ea8801b3c2a?w=600&q=80", bg:"#FEF2E4",
+    desc:"Cool any room up to 250 sq ft without permanent installation. 3-in-1: AC, fan and dehumidifier. 24-hr timer, remote control, energy-saving sleep mode, easy window vent kit included." },
+
+  // ── PET ACCESSORIES (Purple/Lavender theme) ──
+  { id:11, cat:"Pet Accessories", theme:"pet",
+    name:"Silicone Deshedding Grooming Glove", price:15, old:28, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:5, reviews:213, stock:120, emoji:"🐕",
+    img:"https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=80", bg:"#F3EBFF",
+    desc:"Turn bath time into bonding time. 255 soft silicone tips mimic the feel of a gentle massage while capturing loose fur. Works on dogs and cats of all coat lengths. Easy rinse-off cleanup." },
+
+  { id:12, cat:"Pet Accessories", theme:"pet",
+    name:"Cat Water Fountain with Filter", price:42, old:60, badge:"new", badgeLabel:"New",
+    rating:5, reviews:165, stock:41, emoji:"🐱",
+    img:"https://images.unsplash.com/photo-1548247416-ec66f4900b2e?w=600&q=80", bg:"#EEE5FF",
+    desc:"2.5L capacity keeps cats hydrated all day. Triple filtration removes hair, debris and chlorine. Ultra-quiet pump under 30 dB, LED indicator, BPA-free food-grade plastic, dishwasher-safe parts." },
+
+  { id:13, cat:"Pet Accessories", theme:"pet",
+    name:"Dog Anxiety Calming Lick Mat", price:22, old:35, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:5, reviews:187, stock:95, emoji:"🐶",
+    img:"https://images.unsplash.com/photo-1601758174493-a2ac868ca7cb?w=600&q=80", bg:"#F0E8FF",
+    desc:"Spread peanut butter, yogurt or wet food across the textured surface to keep anxious dogs calm during grooming, vet visits or storms. Suction cup base holds firm. Freezer-safe for extended use." },
+
+  { id:14, cat:"Pet Accessories", theme:"pet",
+    name:"Automatic Pet Feeder 6L", price:68, old:95, badge:"sale", badgeLabel:"Sale",
+    rating:5, reviews:142, stock:29, emoji:"🍽️",
+    img:"https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=80", bg:"#EDE4FF",
+    desc:"Schedule up to 6 meals per day from your smartphone. 6-liter hopper holds up to 10 days of food, clog-preventing rotor, built-in voice recorder to call your pet, low-food alert notification." },
+
+  { id:15, cat:"Pet Accessories", theme:"pet",
+    name:"GPS Pet Tracker Waterproof", price:45, old:65, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:4, reviews:98, stock:18, emoji:"📍",
+    img:"https://images.unsplash.com/photo-1548247416-ec66f4900b2e?w=600&q=80", bg:"#F3EAFF",
+    desc:"Real-time GPS + WiFi + cellular tracking with no distance limit. Fits collars for pets over 8 lbs, IPX7 waterproof, geofence alerts when your pet leaves a safe zone, 7-day battery life." },
+
+  { id:16, cat:"Pet Accessories", theme:"pet",
+    name:"Self-Cleaning Litter Box Automatic", price:159, old:220, badge:"sale", badgeLabel:"Sale",
+    rating:5, reviews:276, stock:11, emoji:"🏠",
+    img:"https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=80", bg:"#EFE7FF",
+    desc:"Auto-cleans 20 minutes after each use — no scooping ever again. Odor-sealing waste drawer, carbon filter, safe motion sensors pause cleaning when cat is inside, app monitoring & health tracking." },
+
+  { id:17, cat:"Pet Accessories", theme:"pet",
+    name:"Orthopedic Memory Foam Pet Bed", price:55, old:80, badge:"new", badgeLabel:"New",
+    rating:5, reviews:189, stock:35, emoji:"🛏️",
+    img:"https://images.unsplash.com/photo-1601758124096-519b8c0a2ca6?w=600&q=80", bg:"#F2EBFF",
+    desc:"2-inch memory foam relieves joint pain in senior dogs and cats. Non-slip waterproof base, machine-washable plush cover, bolster walls provide a cozy den feeling. Available in 3 sizes." },
+
+  { id:18, cat:"Pet Accessories", theme:"pet",
+    name:"Interactive Laser Cat Toy Automatic", price:32, old:48, badge:"new", badgeLabel:"New",
+    rating:4, reviews:154, stock:67, emoji:"🔴",
+    img:"https://images.unsplash.com/photo-1586870244816-df0760b03f9d?w=600&q=80", bg:"#EDE5FF",
+    desc:"Keep your cat entertained for hours without lifting a finger. Random laser patterns prevent habituation. 3-speed settings, 15-min auto shut-off, 360° rotating head, USB rechargeable." },
+
+  { id:19, cat:"Pet Accessories", theme:"pet",
+    name:"Dog Seat Belt Safety Harness", price:18, old:30, badge:"sale", badgeLabel:"Sale",
+    rating:4, reviews:87, stock:110, emoji:"🚗",
+    img:"https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&q=80", bg:"#F0E9FF",
+    desc:"Crash-tested to protect pets up to 110 lbs. Padded chest plate distributes force evenly, attaches to any standard seat belt, adjustable straps fit dogs from 15–110 lbs, reflective stitching." },
+
+  { id:20, cat:"Pet Accessories", theme:"pet",
+    name:"Pet Stroller Foldable 3-Wheel", price:125, old:175, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:5, reviews:63, stock:8, emoji:"🛺",
+    img:"https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&q=80", bg:"#EEEAFF",
+    desc:"Take senior, injured or small pets on every adventure. Mesh ventilation panels, peek-a-boo window, one-click fold, front swivel + rear locking wheels, storage basket, cup holder. Fits pets up to 30 lbs." },
+
+  // ── KITCHEN GADGETS ──
+  { id:21, cat:"Kitchen", theme:"default",
+    name:"USB Rechargeable Portable Blender", price:38, old:55, badge:"new", badgeLabel:"New",
+    rating:5, reviews:98, stock:74, emoji:"🥤",
+    img:"https://images.unsplash.com/photo-1570197571499-166b36435e9f?w=600&q=80", bg:"#FFF3E0",
+    desc:"Blend smoothies, shakes and baby food anywhere. 6 stainless steel blades, 400ml BPA-free jar, USB-C charge, 2 blending cycles per charge, self-cleaning mode. Fits most car cup holders." },
+
+  { id:22, cat:"Kitchen", theme:"default",
+    name:"Handheld Vacuum Sealer Machine", price:45, old:68, badge:"sale", badgeLabel:"Sale",
+    rating:4, reviews:54, stock:43, emoji:"🫙",
+    img:"https://images.unsplash.com/photo-1584568694244-14fbdf83bd30?w=600&q=80", bg:"#F1F8E9",
+    desc:"Extend food freshness up to 5× longer. Works with all standard vacuum bags and containers, one-button operation, built-in bag cutter and roll storage, compact enough for any drawer." },
+
+  { id:23, cat:"Kitchen", theme:"default",
+    name:"Digital Kitchen Scale 0.1g Precision", price:22, old:35, badge:"new", badgeLabel:"New",
+    rating:5, reviews:176, stock:88, emoji:"⚖️",
+    img:"https://images.unsplash.com/photo-1571938765456-f3d8e85e4dea?w=600&q=80", bg:"#F0FFF4",
+    desc:"0.1g precision in a sleek tempered-glass surface. 6 unit modes (g, oz, lb, ml, fl.oz, tare). 5kg max capacity, low battery indicator, auto-off after 2 minutes, USB rechargeable." },
+
+  { id:24, cat:"Kitchen", theme:"default",
+    name:"Electric Milk Frother Handheld", price:12, old:22, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:5, reviews:320, stock:200, emoji:"☕",
+    img:"https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=80", bg:"#FFF8E1",
+    desc:"Create café-quality foam in 15 seconds. Works in hot or cold milk, stainless steel whisk, ergonomic grip, runs on 2 AA batteries (included), easy clean — just rinse and run." },
+
+  { id:25, cat:"Kitchen", theme:"default",
+    name:"Silicone Air Fryer Liner Set 5pc", price:18, old:28, badge:"sale", badgeLabel:"Sale",
+    rating:4, reviews:89, stock:130, emoji:"🍟",
+    img:"https://images.unsplash.com/photo-1606756790138-261d2b21cd75?w=600&q=80", bg:"#FFF3E0",
+    desc:"Eliminate messy cleanup forever. Food-grade silicone withstands up to 450°F, reusable & dishwasher safe. Set of 5 fits 4–8 qt air fryers. Non-stick surface, no parchment paper needed." },
+
+  { id:26, cat:"Kitchen", theme:"default",
+    name:"Smart Instant-Read Thermometer", price:29, old:45, badge:"new", badgeLabel:"New",
+    rating:5, reviews:143, stock:55, emoji:"🌡️",
+    img:"https://images.unsplash.com/photo-1594736797933-d0501ba2fe65?w=600&q=80", bg:"#F5FFF5",
+    desc:"2-second read with ±0.9°F accuracy. Foldable probe auto-powers on, backlit display, magnetic back, min/max temperature tracking. Perfect for meat, candy, bread and baby formula." },
+
+  { id:27, cat:"Kitchen", theme:"default",
+    name:"Automatic Can Opener Electric", price:24, old:38, badge:"sale", badgeLabel:"Sale",
+    rating:4, reviews:61, stock:47, emoji:"🥫",
+    img:"https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80", bg:"#FFFDE7",
+    desc:"One-touch hands-free operation — perfect for arthritis or elderly users. Leaves no sharp edges, auto-stops when done, fits all standard cans, battery-powered (4 AA), easy wipe-clean body." },
+
+  { id:28, cat:"Kitchen", theme:"default",
+    name:"Collapsible Silicone Colander Set", price:20, old:32, badge:"new", badgeLabel:"New",
+    rating:5, reviews:108, stock:75, emoji:"🍝",
+    img:"https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80", bg:"#F0FFF8",
+    desc:"Collapse flat for space-saving storage in any cabinet. Food-grade silicone handles up to 450°F, strains pasta, vegetables, fruits and canned goods. Dishwasher safe, set of 2 (2qt + 4qt)." },
+
+  { id:29, cat:"Kitchen", theme:"default",
+    name:"Oil Sprayer Mister Bottle Glass", price:16, old:26, badge:"hot", badgeLabel:"🔥 Hot",
+    rating:5, reviews:222, stock:160, emoji:"🫒",
+    img:"https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80", bg:"#FFFAF0",
+    desc:"Spray any oil, vinegar or water in a fine, even mist — use less fat, cook healthier. Borosilicate glass body, 8 oz capacity, no clogging, stainless steel nozzle, dishwasher safe lid." },
+
+  { id:30, cat:"Kitchen", theme:"default",
+    name:"Sous Vide Precision Cooker 1100W", price:75, old:110, badge:"sale", badgeLabel:"Sale",
+    rating:5, reviews:97, stock:22, emoji:"🥩",
+    img:"https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80", bg:"#FFF4E8",
+    desc:"Restaurant-quality results at home. Precise ±0.1°F temperature control, 1100W fast heating, quiet motor circulates water in pots up to 10 gallons, Wi-Fi + app control, works with any pot." }
+];
+
+let cart = [];
+let activeModalId = null;
+
+// ── STAR RENDERER ──
+function renderStars(rating) {
+  let s = '';
+  for (let i = 1; i <= 5; i++) {
+    s += `<span class="${i <= rating ? 'stars-filled' : 'stars-empty'}">★</span>`;
+  }
+  return s;
+}
+
+// ── RENDER PRODUCTS ──
+function renderProducts() {
+  const grid = document.getElementById('productsGrid');
+  const categories = {};
+  products.forEach(p => {
+    if (!categories[p.cat]) categories[p.cat] = [];
+    categories[p.cat].push(p);
+  });
+
+  const catIcons = { 'Home Appliances': '🏠', 'Pet Accessories': '🐾', 'Kitchen': '🍳' };
+  const catThemeClass = { 'Home Appliances': 'ha-theme', 'Pet Accessories': 'pet-theme', 'Kitchen': 'default-theme' };
+  const catLabelColor = { 'Home Appliances': 'var(--ha-mid)', 'Pet Accessories': 'var(--pet-mid)', 'Kitchen': 'var(--gold)' };
+
+  let html = '';
+  Object.keys(categories).forEach(cat => {
+    const themeClass = catThemeClass[cat] || 'default-theme';
+    html += `
+      <div class="cat-section-header ${themeClass}" style="grid-column:1/-1;">
+        <span style="font-size:26px;">${catIcons[cat] || '📦'}</span>
+        <div>
+          <div style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:${catLabelColor[cat] || 'var(--teal-mid)'};">${cat}</div>
+          <div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--text);line-height:1.2;">${categories[cat].length} Products</div>
+        </div>
+        <div style="flex:1;height:1px;background:linear-gradient(to right,#e8f0ec,transparent);margin-left:8px;"></div>
+      </div>
+    `;
+    categories[cat].forEach(p => {
+      const cardClass = p.theme === 'ha' ? 'ha-card' : p.theme === 'pet' ? 'pet-card' : '';
+      const catLabelClass = p.theme === 'ha' ? 'ha-cat' : p.theme === 'pet' ? 'pet-cat' : 'default-cat';
+      const addBtnClass = p.theme === 'ha' ? 'ha-btn' : p.theme === 'pet' ? 'pet-btn' : 'default-btn';
+      const stockLabel = p.stock <= 10
+        ? `<span class="qty-low-stock">⚠️ Only ${p.stock} left</span>`
+        : `<span class="qty-in-stock">✓ In stock (${p.stock})</span>`;
+
+      html += `
+        <div class="product-card ${cardClass}" onclick="openProductModal(${p.id})">
+          <div class="product-img" style="background:${p.bg}">
+            <img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'"/>
+            <div class="product-hover-desc"><p>${p.desc.substring(0, 110)}…</p></div>
+            <span class="product-badge ${p.badge}">${p.badgeLabel}</span>
+          </div>
+          <div class="product-info">
+            <div class="product-cat ${catLabelClass}">${p.cat}</div>
+            <div class="product-name">${p.name}</div>
+            <div class="product-rating">${renderStars(p.rating)}<span class="rating-count">(${p.reviews})</span></div>
+            <div class="product-qty-stock">${stockLabel}</div>
+            <div class="product-bottom">
+              <div><span class="product-price">$${p.price}</span><span class="product-old">$${p.old}</span></div>
+              <button class="add-to-cart ${addBtnClass}" onclick="event.stopPropagation();addToCart(${p.id})" title="Add to cart">+</button>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+  });
+  grid.innerHTML = html;
+}
+
+// ── PRODUCT MODAL ──
+function openProductModal(id) {
+  const p = products.find(x => x.id === id);
+  if (!p) return;
+  activeModalId = id;
+
+  const isHA  = p.theme === 'ha';
+  const isPet = p.theme === 'pet';
+  const accentColor = isHA ? 'var(--ha-mid)' : isPet ? 'var(--pet-mid)' : 'var(--teal-mid)';
+  const accentDeep  = isHA ? 'var(--ha-deep)' : isPet ? 'var(--pet-deep)' : 'var(--teal-deep)';
+  const bgColor     = isHA ? 'var(--ha-wash)' : isPet ? 'var(--pet-wash)' : 'var(--teal-wash)';
+  const catLabelStyle = `color:${accentColor}`;
+
+  document.getElementById('modalCat').textContent = p.cat;
+  document.getElementById('modalCat').style.cssText = `font-size:10px;letter-spacing:2.5px;text-transform:uppercase;${catLabelStyle};margin-bottom:8px;`;
+  document.getElementById('modalName').textContent = p.name;
+  document.getElementById('modalStars').innerHTML = renderStars(p.rating);
+  document.getElementById('modalReviews').textContent = `${p.reviews} reviews`;
+  document.getElementById('modalDesc').textContent = p.desc;
+
+  const stockEl = document.getElementById('modalStock');
+  if (p.stock <= 10) {
+    stockEl.innerHTML = `<span style="color:#e65100;">⚠️ Only ${p.stock} left in stock — order soon!</span>`;
+  } else {
+    stockEl.innerHTML = `<span style="color:#2e7d32;">✓ In stock · ${p.stock} units available</span>`;
+  }
+
+  document.getElementById('modalPrice').textContent = `$${p.price}`;
+  document.getElementById('modalPrice').style.color = accentDeep;
+  document.getElementById('modalOld').textContent = `$${p.old}`;
+  const save = Math.round(((p.old - p.price) / p.old) * 100);
+  document.getElementById('modalSave').textContent = `Save ${save}%`;
+
+  const imgEl = document.getElementById('modalImg');
+  imgEl.src = p.img;
+  imgEl.alt = p.name;
+  document.getElementById('modalImgCol').style.background = p.bg;
+
+  const addBtn = document.getElementById('modalAddBtn');
+  addBtn.style.background = `linear-gradient(135deg, ${accentColor}, ${accentDeep})`;
+  addBtn.style.boxShadow = `0 4px 16px rgba(0,0,0,0.2)`;
+
+  document.getElementById('productModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeProductModal(e) {
+  if (e && e.target !== document.getElementById('productModal') && e.type === 'click') return;
+  document.getElementById('productModal').classList.remove('open');
+  document.body.style.overflow = '';
+  activeModalId = null;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeProductModal();
+});
+
+// Override the X button to always close
+document.querySelectorAll && document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('productModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      this.classList.remove('open');
+      document.body.style.overflow = '';
+      activeModalId = null;
+    }
+  });
+});
+
+function addFromModal() {
+  if (activeModalId) {
+    addToCart(activeModalId);
+    document.getElementById('productModal').classList.remove('open');
+    document.body.style.overflow = '';
+    activeModalId = null;
+  }
+}
+
+// ── CART ──
+function addToCart(id) {
+  const product = products.find(p => p.id === id);
+  const existing = cart.find(i => i.id === id);
+  if (existing) { existing.qty++; }
+  else { cart.push({...product, qty: 1}); }
+  updateCart();
+  toggleCart(true);
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  updateCart();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (item) {
+    item.qty += delta;
+    if (item.qty <= 0) removeFromCart(id);
+    else updateCart();
+  }
+}
+
+function updateCart() {
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  const countEl = document.getElementById('cartCount');
+  countEl.textContent = count;
+  countEl.classList.toggle('hidden', count === 0);
+
+  const itemsEl = document.getElementById('cartItems');
+  const footerEl = document.getElementById('cartFooter');
+
+  if (cart.length === 0) {
+    itemsEl.innerHTML = `<div class="cart-empty"><div class="empty-icon">🛒</div><p style="font-size:15px;font-weight:500;margin-bottom:6px;">Your cart is empty</p><p style="font-size:13px;">Add some products to get started!</p></div>`;
+    footerEl.style.display = 'none';
+  } else {
+    itemsEl.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div class="cart-item-img" style="background:${item.bg}">${item.emoji}</div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+          <div class="cart-item-qty">
+            <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          </div>
+        </div>
+        <button class="remove-btn" onclick="removeFromCart(${item.id})">🗑</button>
+      </div>
+    `).join('');
+    footerEl.style.display = 'block';
+    document.getElementById('cartSubtotal').textContent = '$' + total.toFixed(2);
+    document.getElementById('cartShipping').textContent = total >= 50 ? 'FREE' : '$9.99';
+  }
+}
+
+function toggleCart(forceOpen) {
+  const sidebar = document.getElementById('cartSidebar');
+  const overlay = document.getElementById('cartOverlay');
+  const isOpen = sidebar.classList.contains('open');
+  if (forceOpen === true || !isOpen) {
+    sidebar.classList.add('open'); overlay.classList.add('open');
+  } else {
+    sidebar.classList.remove('open'); overlay.classList.remove('open');
+  }
+}
+
+function openPayment() {
+  toggleCart();
+  document.getElementById('paymentPage').classList.add('open');
+  renderPaymentOrder();
+}
+
+function closePayment() {
+  document.getElementById('paymentPage').classList.remove('open');
+}
+
+function renderPaymentOrder() {
+  const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const tax = subtotal * 0.08;
+  const total = subtotal + tax;
+  document.getElementById('paySubtotal').textContent = '$' + subtotal.toFixed(2);
+  document.getElementById('payTax').textContent = '$' + tax.toFixed(2);
+  document.getElementById('payTotal').textContent = '$' + total.toFixed(2);
+  document.getElementById('payOrderItems').innerHTML = cart.map(item => `
+    <div class="order-item">
+      <div class="order-item-left">
+        <div class="order-item-icon" style="background:${item.bg}">${item.emoji}</div>
+        <div>
+          <div class="order-item-name">${item.name}</div>
+          <div class="order-item-qty">Qty: ${item.qty}</div>
+        </div>
+      </div>
+      <div class="order-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+    </div>
+  `).join('');
+}
+
+function selectMethod(el) {
+  document.querySelectorAll('.pay-method').forEach(m => m.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function openBankPage() {
+  const subtotal = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const ref = 'ZN-2026-' + Math.floor(Math.random()*9000+1000);
+  document.getElementById('paymentPage').classList.remove('open');
+  const modal = document.getElementById('orderSuccessModal');
+  document.getElementById('successOrderRef').textContent = '📦 Order Reference: ' + ref;
+  modal.style.display = 'flex';
+  cart = [];
+  updateCart();
+}
+
+function goHomeFromSuccess() {
+  document.getElementById('orderSuccessModal').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Init
+renderProducts();
+</script>
+</body>
+</html>
